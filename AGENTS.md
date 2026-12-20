@@ -9,10 +9,11 @@ Maintain an auditable daily research briefing. Included claims must come from ca
 ## Architecture
 
 - `scripts/run_briefing.py` is the runtime entry point.
-- Firecrawl Search discovers candidate URLs.
-- Firecrawl Scrape extracts canonical-page Markdown.
+- Firecrawl Search discovers candidate URLs; Firecrawl Scrape extracts canonical-page Markdown.
 - The LLM summarizes extracted content only.
-- Deterministic code owns deduplication, archive writes, same-day merge behavior, and optional Telegram delivery.
+- Deterministic code owns deduplication, archive writes, and same-day merges.
+- Hermes schedules the workflow, reads the generated archive note, and delivers it to Telegram.
+- Use one Telegram delivery owner: Hermes is recommended; direct script delivery is the alternative.
 
 ## Non-negotiable rules
 

@@ -1,6 +1,6 @@
 ---
 name: firecrawl-research-briefing
-description: Use when creating a recurring research briefing whose included claims must be verified from primary pages extracted with Firecrawl.
+description: Use when running a Firecrawl-verified research briefing scheduled by Hermes and delivered to Telegram, with canonical-source evidence and safe archive deduplication.
 version: 1.0.0
 license: MIT
 metadata:
@@ -15,7 +15,7 @@ metadata:
 
 ## Purpose
 
-Create a short research briefing that prioritizes evidence over volume. Search discovers candidates; Firecrawl extraction verifies the primary source before a claim is written.
+Create a short research briefing that prioritizes evidence over volume: Firecrawl discovers and verifies sources, Hermes schedules the job and delivers the final note, and Telegram receives the readable update.
 
 ## Required workflow
 
@@ -42,7 +42,7 @@ Use fewer items when evidence is weak. Each included item should state:
 
 ## Delivery safety
 
-File-only delivery is the default. Telegram delivery is optional and should use environment variables for credentials and destination. Never write keys, tokens, chat identifiers, or archive output into the repository.
+File-only delivery is the default. For the recommended Hermes + Telegram deployment, keep the script file-only, then let Hermes deliver the completed archive note to Telegram. Direct script-to-Telegram delivery is an alternative; never enable both delivery paths for the same run. Never write keys, tokens, chat identifiers, or archive output into the repository.
 
 ## Quality gate
 

@@ -1,36 +1,57 @@
-# Run the briefing with Hermes
+# Hermes → Telegram deployment
 
-Hermes is optional for the Python workflow, but it is the intended automation runtime for this project: it schedules the briefing and delivers the result to a chat destination.
+This guide runs the repository as a **Firecrawl-verified briefing job**:
+
+```text
+Firecrawl gathers source evidence → Python writes the archive note → Hermes delivers it → Telegram receives it
+```
+
+## Recommended delivery model
+
+Let **Hermes own Telegram delivery** and keep the Python config file-only:
+
+```yaml
+delivery:
+  target: file
+```
+
+That gives one message owner, prevents duplicates, and leaves the generated archive note as the source of truth.
 
 ## Prerequisites
 
-- This repository is available on the machine running Hermes.
-- Python dependencies are installed in the repository virtual environment.
-- `config.yaml` is copied from `config.example.yaml` and adjusted for your topic.
-- Secrets stay in the active Hermes profile environment or another local secret store:
+- This repository and its Python virtual environment are available on the Hermes machine.
+- `config.yaml` is copied from `config.example.yaml` and set to your topic.
+- The active Hermes profile can access the required secrets through its environment or local secret store:
   - `FIRECRAWL_API_KEY`
-  - your configured LLM key
-  - `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` only when using direct Telegram delivery
+  - the configured LLM key
+  - Telegram credentials configured for Hermes delivery
 
-Do not put keys, tokens, or chat IDs in a Hermes cron prompt, `AGENTS.md`, or Git.
+Never put keys, tokens, chat IDs, or private archive paths in Git or in the cron-job prompt.
 
-## Scheduled-job shape
+## Hermes scheduled job
 
-Create a Hermes scheduled job that runs from the repository directory and has terminal access. Its core command is:
+Create a Hermes scheduled job with:
 
-```bash
-python scripts/run_briefing.py --config config.yaml
+- working directory: this repository;
+- tool access: `terminal` and `file`;
+- delivery target: your Telegram chat or group;
+- a weekday/daily schedule of your choice.
+
+Use this job prompt, replacing only the schedule and delivery target in Hermes configuration:
+
+```text
+Run the Firecrawl + Hermes + Telegram research briefing workflow.
+
+1. From the repository working directory, run:
+   python scripts/run_briefing.py --config config.yaml
+2. If the command reports no verified new items, reply exactly [SILENT].
+3. Otherwise, read today's YYYY-MM-DD-research-briefing.md from the configured archive folder.
+4. Return the briefing Markdown as the final response so Hermes delivers it to Telegram.
+
+Do not use search snippets as evidence. Do not add facts beyond the generated archive note. Do not print secrets, tokens, chat IDs, or environment values.
 ```
 
-If the job writes files, grant it file access too. If it uses Hermes web tools rather than the standalone script for supplementary research, keep Firecrawl source extraction as the required verification step.
-
-## Delivery choices
-
-- **File only:** set `delivery.target: file`. Hermes can deliver a short status message while the full briefing remains in the archive.
-- **Telegram from the script:** set `delivery.target: telegram` and provide the Telegram environment variables locally.
-- **Telegram from Hermes:** keep the script file-only and configure the Hermes job's delivery target. This is often simpler because the scheduler owns message delivery.
-
-Choose one delivery owner to avoid duplicate Telegram messages.
+Hermes does not need to search the web itself in this model: the Python workflow performs Firecrawl Search and Scrape directly. Hermes schedules, reads the finished file, and delivers it.
 
 ## Safe first run
 
@@ -40,18 +61,18 @@ Choose one delivery owner to avoid duplicate Telegram messages.
 python scripts/run_briefing.py --config config.yaml --validate-config
 ```
 
-2. Run once with file-only output.
-3. Inspect the generated Markdown and `sources.json` record.
-4. Enable scheduled delivery only after the result looks correct.
+2. Trigger the Hermes job once with file-only output.
+3. Check the archived Markdown and `sources.json`.
+4. Confirm Telegram receives the intended message once.
+5. Enable the recurring schedule.
 
-## Verify the job
+## Verification checklist
 
-After creating the Hermes job, verify that it has:
+- [ ] Firecrawl and LLM credentials are available only through the local environment.
+- [ ] `delivery.target` is `file` when Hermes owns Telegram delivery.
+- [ ] Hermes has terminal and file access.
+- [ ] Hermes uses the repository as its working directory.
+- [ ] The Telegram destination is explicit in Hermes configuration.
+- [ ] The job does not duplicate the same briefing through both script and Hermes delivery.
 
-- a schedule and explicit destination;
-- terminal access, plus file access if it archives notes;
-- access to the Firecrawl and LLM credentials through the profile environment;
-- a working directory set to this repository;
-- no secrets embedded in the prompt or repository.
-
-For Hermes cron commands and current configuration details, see the official documentation: https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
+For current Hermes cron syntax and configuration, see: https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
