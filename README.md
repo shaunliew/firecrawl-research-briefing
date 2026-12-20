@@ -61,6 +61,7 @@ For scheduling, run the command above with your preferred scheduler. Keep `.env`
 - [config.example.yaml](config.example.yaml) — configuration reference.
 - [examples/sample-briefing.md](examples/sample-briefing.md) — sanitized real briefing example.
 - [docs/mcp-setup.md](docs/mcp-setup.md) — Firecrawl MCP setup for Claude Code and Codex.
+- [AGENTS.md](AGENTS.md) — instructions for coding agents working on this repository.
 
 ## Limits
 
