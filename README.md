@@ -1,52 +1,20 @@
 # Firecrawl Research Briefing
 
-A daily research briefing where every included item is checked against its primary source with Firecrawl, not search snippets.
-
-> Suggested alternative name: **verified-research-briefing** is more descriptive if this becomes tool-agnostic later. Keep `firecrawl-research-briefing` for the Ambassador application: the name makes the proof of Firecrawl use immediately clear.
-
-## Why
-
-Search snippets can be stale, incomplete, or simply wrong. Social posts are useful leads, not evidence. This small pipeline searches for candidates, extracts the official page with Firecrawl, verifies the written claim against that extracted page, and saves a source record beside the briefing.
-
-It is intentionally not a generic AI-news bot. You define the topic and audience, and the workflow prefers a few traceable items over a crowded link dump.
-
-## How it works
-
-1. Search for candidate sources with Firecrawl Search.
-2. Firecrawl Scrape extracts the candidate's canonical primary page.
-3. An LLM summarizes only the extracted source and returns structured prose.
-4. The script deduplicates canonical URLs against the last 14-30 days of archived briefings.
-5. A rerun safely merges genuinely new items into the same-day note instead of duplicating or overwriting it.
-6. The script writes a Markdown briefing and a machine-readable source record.
-7. It optionally sends the completed briefing to Telegram; file-only output is the default.
-
-![Workflow diagram: Search candidates, scrape official pages, verify claims, deduplicate archive, then write and optionally deliver the briefing.](docs/assets/how-it-works.png)
-
-### Example Telegram delivery
+A small daily research briefing that checks every included item against its primary source with Firecrawl, not search snippets.
 
 ![Sanitized Telegram briefing example showing evidence-backed items, canonical source links, and concrete implications.](docs/assets/telegram-briefing-example.jpg)
 
-*Sanitized example from a real file-first briefing delivery. The crop removes the bot name, job identifier, chat chrome, and account details.*
+## What it does
 
-## Firecrawl features used
+1. Finds candidates with **Firecrawl Search**.
+2. Reads the official page with **Firecrawl Scrape**.
+3. Writes only from extracted evidence, then avoids repeats from the last 14–30 days.
+4. Saves a Markdown briefing and a `sources.json` audit record.
+5. Optionally sends the finished briefing to Telegram.
 
-This code calls only two Firecrawl API features:
+The pipeline uses only Firecrawl Search and Scrape. It does not treat search snippets or social posts as evidence.
 
-- **Search** (`POST /v2/search`) to discover candidates for the configured topic.
-- **Scrape** (`POST /v2/scrape`) to retrieve clean Markdown from each selected canonical page before writing about it.
-
-It does not call Firecrawl Crawl, Map, Browser, Agent, or Alexandria tools. Keeping the surface small makes the workflow easier to audit and cheaper to run.
-
-## Quick start
-
-### Requirements
-
-- Python 3.10 or newer
-- A Firecrawl API key
-- An OpenAI-compatible Chat Completions API key
-- Telegram credentials only if you enable Telegram delivery
-
-### Run once
+## Run it
 
 ```bash
 git clone https://github.com/YOUR_ACCOUNT/firecrawl-research-briefing.git
@@ -58,68 +26,45 @@ cp .env.example .env
 cp config.example.yaml config.yaml
 ```
 
-1. Put your own `FIRECRAWL_API_KEY` and `OPENAI_API_KEY` values in `.env`.
-2. Edit `config.yaml`: set `topic`, `audience`, and `queries` to the research area you care about.
-3. Validate configuration without calling any API:
+Then:
+
+1. Add your Firecrawl and OpenAI-compatible LLM keys to `.env`.
+2. Edit `topic`, `audience`, and `queries` in `config.yaml`.
+3. Validate, then run:
 
 ```bash
 python scripts/run_briefing.py --config config.yaml --validate-config
-```
-
-4. Run the workflow:
-
-```bash
 python scripts/run_briefing.py --config config.yaml
 ```
 
-Output appears in the configured `archive_dir` as:
+Your files appear in the configured archive folder:
 
 ```text
 YYYY-MM-DD-research-briefing.md
 YYYY-MM-DD-sources.json
 ```
 
-The Markdown file is the human-readable briefing. The JSON file records canonical URLs, retrieval times, Firecrawl method, and deduplication decisions.
+## Customise
 
-## Scheduling
+Use `config.yaml` to change:
 
-Run from the repository directory. Replace the placeholder time with your own schedule:
+- topic and audience;
+- focused search queries;
+- 14–30 day lookback window;
+- archive folder;
+- delivery: `file` by default, or optional Telegram.
 
-```cron
-30 7 * * 1-5 cd /path/to/firecrawl-research-briefing && /path/to/firecrawl-research-briefing/.venv/bin/python scripts/run_briefing.py --config config.yaml >> logs/briefing.log 2>&1
-```
+For scheduling, run the command above with your preferred scheduler. Keep `.env`, archive output, logs, and caches out of Git.
 
-Create the `logs` directory locally before using the command. It is ignored by Git.
+## Useful files
 
-## Customising
+- [config.example.yaml](config.example.yaml) — configuration reference.
+- [examples/sample-briefing.md](examples/sample-briefing.md) — sanitized real briefing example.
+- [docs/mcp-setup.md](docs/mcp-setup.md) — Firecrawl MCP setup for Claude Code and Codex.
 
-Edit `config.yaml`:
+## Limits
 
-- **Topic:** define a narrow subject, not a whole industry.
-- **Audience:** state the reader's role and the decision the briefing should help them make.
-- **Lookback window:** choose any value from 14 to 30 days.
-- **Queries:** use multiple focused search queries instead of one broad one.
-- **Delivery:** leave `delivery.target: file` for local-only output. Set it to `telegram` only after filling the Telegram environment variables.
-- **LLM provider:** change `llm.api_base`, `llm.model`, and `llm.api_key_env` for a compatible Chat Completions endpoint.
-
-## Sample output
-
-See [examples/sample-briefing.md](examples/sample-briefing.md) for a sanitized real-world example and [examples/archive-note.md](examples/archive-note.md) for the archive format.
-
-> A spatial model can fail after it finds the right evidence: access, state construction, memory, and readout are distinct layers. Intervention controls reveal more than one aggregate score.
-
-## Using Firecrawl in Claude Code and Codex
-
-See [docs/mcp-setup.md](docs/mcp-setup.md) for hosted MCP setup and the source-verification rule used by this project. MCP is optional for the script itself; the script uses Firecrawl's REST API directly so a scheduled run has explicit source records.
-
-## Limits and known issues
-
-- The pipeline verifies sources, not truth in an absolute sense. A primary source can still be incomplete or mistaken.
-- The LLM receives extracted Markdown and may still summarize poorly. Review material claims before publication.
-- URL-level deduplication does not detect two separate URLs that report the same underlying result.
-- Some sites may block scraping or render incomplete content. The script skips failed candidates rather than substituting a search snippet.
-- The default Telegram sender truncates messages at Telegram's message limit. For long briefings, use file-only mode or extend the sender to split messages.
-- This is a reference implementation, not a hosted service. Scheduling, key rotation, observability, and cost controls are the operator's responsibility.
+Primary sources can still be incomplete, and LLM summaries still need review before publication. Some sites block extraction; the workflow skips them instead of falling back to snippets.
 
 ## Licence
 
