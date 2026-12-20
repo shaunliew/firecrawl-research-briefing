@@ -1,28 +1,28 @@
-# Firecrawl Research Briefing
+# Firecrawl + Hermes Research Briefing
 
-A small daily research briefing that checks every included item against its primary source with Firecrawl, not search snippets.
+A scheduled research briefing setup: **Firecrawl verifies sources** and **Hermes runs the recurring job and delivers the result**.
 
 ![Sanitized Telegram briefing example showing evidence-backed items, canonical source links, and concrete implications.](docs/assets/telegram-briefing-example.jpg)
 
-## What it does
+## What each part does
 
-1. Finds candidates with **Firecrawl Search**.
-2. Reads the official page with **Firecrawl Scrape**.
-3. Writes only from extracted evidence, then avoids repeats from the last 14–30 days.
-4. Saves a Markdown briefing and a `sources.json` audit record.
-5. Optionally sends the finished briefing to Telegram.
+- **Firecrawl** finds candidates and extracts canonical source pages. Search snippets and social posts are leads, not evidence.
+- **Hermes** is the automation layer: it schedules the briefing, gives the job tools, and can deliver the final result to Telegram.
+- **This repository** is the portable Python workflow: extraction, evidence-based writing, URL deduplication, same-day merging, and archive output.
 
-![Workflow diagram: Search candidates, scrape official pages, verify claims, deduplicate archive, then write and optionally deliver the briefing.](docs/assets/how-it-works.png)
+![Workflow diagram: Firecrawl Search and Scrape feed verified claims, archive deduplication, then briefing delivery.](docs/assets/how-it-works.png)
 
-The pipeline uses only Firecrawl Search and Scrape. It does not treat search snippets or social posts as evidence.
+## The workflow
 
-## Used with Hermes, portable anywhere
+```text
+Firecrawl Search → Firecrawl Scrape → verify source claim
+→ deduplicate the last 14–30 days → write briefing + sources.json
+→ Hermes delivers it to Telegram
+```
 
-This workflow was first deployed as a scheduled **Hermes Agent** research briefing: Hermes triggered the run and delivered the update to Telegram. The repository itself is plain Python, so it also works with ordinary cron, a CI scheduler, or another agent runner.
+The code only calls **Firecrawl Search** and **Firecrawl Scrape**. It does not use generic snippets as a fallback.
 
-For Hermes, run the script from this repository in a scheduled job, keep credentials in the profile environment, and do not put keys or chat IDs in the job prompt.
-
-## Run it
+## Quick start: run once
 
 ```bash
 git clone https://github.com/YOUR_ACCOUNT/firecrawl-research-briefing.git
@@ -34,46 +34,57 @@ cp .env.example .env
 cp config.example.yaml config.yaml
 ```
 
-Then:
-
-1. Add your Firecrawl and OpenAI-compatible LLM keys to `.env`.
+1. Add your `FIRECRAWL_API_KEY` and LLM key to `.env`.
 2. Edit `topic`, `audience`, and `queries` in `config.yaml`.
-3. Validate, then run:
+3. Validate and run:
 
 ```bash
 python scripts/run_briefing.py --config config.yaml --validate-config
 python scripts/run_briefing.py --config config.yaml
 ```
 
-Your files appear in the configured archive folder:
+Output is written to the configured archive folder:
 
 ```text
 YYYY-MM-DD-research-briefing.md
 YYYY-MM-DD-sources.json
 ```
 
+## Run it with Hermes
+
+This is how the workflow was originally used: Hermes runs it on a schedule and sends the briefing to Telegram.
+
+1. Keep Firecrawl, LLM, and Telegram credentials in the Hermes profile environment or another local secret store.
+2. Give the scheduled job access to the repository, terminal, and the destination chat.
+3. Schedule the command below from the repository directory:
+
+```bash
+python scripts/run_briefing.py --config config.yaml
+```
+
+See [docs/hermes-setup.md](docs/hermes-setup.md) for the minimal Hermes setup pattern. The repository remains usable with ordinary cron or another agent runner too.
+
 ## Customise
 
-Use `config.yaml` to change:
+Change `config.yaml` to set:
 
-- topic and audience;
+- research topic and audience;
 - focused search queries;
-- 14–30 day lookback window;
+- a 14–30 day lookback window;
 - archive folder;
-- delivery: `file` by default, or optional Telegram.
-
-For scheduling, run the command above with your preferred scheduler. Keep `.env`, archive output, logs, and caches out of Git.
+- file-only output or optional Telegram delivery.
 
 ## Useful files
 
 - [config.example.yaml](config.example.yaml) — configuration reference.
+- [docs/hermes-setup.md](docs/hermes-setup.md) — run this workflow as a Hermes scheduled job.
+- [docs/mcp-setup.md](docs/mcp-setup.md) — connect Firecrawl MCP to Claude Code or Codex.
 - [examples/sample-briefing.md](examples/sample-briefing.md) — sanitized real briefing example.
-- [docs/mcp-setup.md](docs/mcp-setup.md) — Firecrawl MCP setup for Claude Code and Codex.
 - [AGENTS.md](AGENTS.md) — instructions for coding agents working on this repository.
 
 ## Limits
 
-Primary sources can still be incomplete, and LLM summaries still need review before publication. Some sites block extraction; the workflow skips them instead of falling back to snippets.
+Primary sources can still be incomplete, and LLM summaries need review before publication. Some sites block extraction; the workflow skips them instead of substituting snippets.
 
 ## Licence
 
