@@ -16,6 +16,12 @@ A small daily research briefing that checks every included item against its prim
 
 The pipeline uses only Firecrawl Search and Scrape. It does not treat search snippets or social posts as evidence.
 
+## Used with Hermes, portable anywhere
+
+This workflow was first deployed as a scheduled **Hermes Agent** research briefing: Hermes triggered the run and delivered the update to Telegram. The repository itself is plain Python, so it also works with ordinary cron, a CI scheduler, or another agent runner.
+
+For Hermes, run the script from this repository in a scheduled job, keep credentials in the profile environment, and do not put keys or chat IDs in the job prompt.
+
 ## Run it
 
 ```bash
