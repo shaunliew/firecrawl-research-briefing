@@ -12,6 +12,8 @@ A small daily research briefing that checks every included item against its prim
 4. Saves a Markdown briefing and a `sources.json` audit record.
 5. Optionally sends the finished briefing to Telegram.
 
+![Workflow diagram: Search candidates, scrape official pages, verify claims, deduplicate archive, then write and optionally deliver the briefing.](docs/assets/how-it-works.png)
+
 The pipeline uses only Firecrawl Search and Scrape. It does not treat search snippets or social posts as evidence.
 
 ## Run it
