@@ -22,6 +22,12 @@ It is intentionally not a generic AI-news bot. You define the topic and audience
 
 ![Workflow diagram: Search candidates, scrape official pages, verify claims, deduplicate archive, then write and optionally deliver the briefing.](docs/assets/how-it-works.png)
 
+### Example Telegram delivery
+
+![Sanitized Telegram briefing example showing evidence-backed items, canonical source links, and concrete implications.](docs/assets/telegram-briefing-example.jpg)
+
+*Sanitized example from a real file-first briefing delivery. The crop removes the bot name, job identifier, chat chrome, and account details.*
+
 ## Firecrawl features used
 
 This code calls only two Firecrawl API features:
