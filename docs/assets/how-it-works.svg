@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="620" viewBox="0 0 1440 620" role="img" aria-labelledby="title desc">
+  <title id="title">Firecrawl verified research briefing workflow</title>
+  <desc id="desc">Candidates are discovered with Firecrawl Search, official pages are scraped with Firecrawl, claims are verified, prior briefings are deduplicated, then a briefing and source record are written and optionally sent to Telegram.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="1" stop-color="#112c36"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="15" flood-color="#020617" flood-opacity="0.35"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#74d8be"/>
+    </marker>
+    <style>
+      .heading { fill:#f8fafc; font:700 34px system-ui, sans-serif; letter-spacing:-0.7px; }
+      .sub { fill:#a7b9c7; font:400 17px system-ui, sans-serif; }
+      .card { fill:#102b38; stroke:#2f6270; stroke-width:1.5; }
+      .step { fill:#77e1c4; font:700 14px system-ui, sans-serif; letter-spacing:1.5px; }
+      .label { fill:#f8fafc; font:700 23px system-ui, sans-serif; }
+      .copy { fill:#c2d2dc; font:400 15px system-ui, sans-serif; }
+      .tag { fill:#b9f1df; font:600 13px system-ui, sans-serif; }
+    </style>
+  </defs>
+  <rect width="1440" height="620" fill="url(#bg)"/>
+  <circle cx="1320" cy="85" r="190" fill="#1a6a69" opacity="0.16"/>
+  <circle cx="100" cy="575" r="230" fill="#28664d" opacity="0.14"/>
+
+  <text x="90" y="93" class="heading">Firecrawl-verified research briefing</text>
+  <text x="90" y="125" class="sub">Evidence before synthesis. Search discovers; canonical-page extraction verifies.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="90" y="205" width="205" height="245" rx="20" class="card"/>
+    <rect x="335" y="205" width="205" height="245" rx="20" class="card"/>
+    <rect x="580" y="205" width="205" height="245" rx="20" class="card"/>
+    <rect x="825" y="205" width="205" height="245" rx="20" class="card"/>
+    <rect x="1070" y="205" width="280" height="245" rx="20" class="card"/>
+  </g>
+
+  <g stroke="#74d8be" stroke-width="3" fill="none" marker-end="url(#arrow)">
+    <path d="M296 328 H327"/>
+    <path d="M541 328 H572"/>
+    <path d="M786 328 H817"/>
+    <path d="M1031 328 H1062"/>
+  </g>
+
+  <g>
+    <text x="115" y="250" class="step">01 · DISCOVER</text>
+    <text x="115" y="300" class="label">Search</text>
+    <text x="115" y="333" class="label">candidates</text>
+    <text x="115" y="377" class="copy">Narrow, topic-specific</text>
+    <text x="115" y="399" class="copy">queries surface leads.</text>
+    <text x="115" y="431" class="tag">FIRECRAWL SEARCH</text>
+  </g>
+  <g>
+    <text x="360" y="250" class="step">02 · EXTRACT</text>
+    <text x="360" y="300" class="label">Scrape official</text>
+    <text x="360" y="333" class="label">source pages</text>
+    <text x="360" y="377" class="copy">Retrieve canonical</text>
+    <text x="360" y="399" class="copy">Markdown, not snippets.</text>
+    <text x="360" y="431" class="tag">FIRECRAWL SCRAPE</text>
+  </g>
+  <g>
+    <text x="605" y="250" class="step">03 · VERIFY</text>
+    <text x="605" y="300" class="label">Write claims</text>
+    <text x="605" y="333" class="label">from evidence</text>
+    <text x="605" y="377" class="copy">The LLM only receives</text>
+    <text x="605" y="399" class="copy">extracted source content.</text>
+    <text x="605" y="431" class="tag">PRIMARY-SOURCE CHECK</text>
+  </g>
+  <g>
+    <text x="850" y="250" class="step">04 · DEDUP</text>
+    <text x="850" y="300" class="label">Compare the</text>
+    <text x="850" y="333" class="label">lookback archive</text>
+    <text x="850" y="377" class="copy">Avoid repeat URLs and</text>
+    <text x="850" y="399" class="copy">merge same-day reruns.</text>
+    <text x="850" y="431" class="tag">14–30 DAYS</text>
+  </g>
+  <g>
+    <text x="1095" y="250" class="step">05 · DELIVER</text>
+    <text x="1095" y="300" class="label">Briefing +</text>
+    <text x="1095" y="333" class="label">evidence record</text>
+    <text x="1095" y="377" class="copy">Write Markdown and JSON.</text>
+    <text x="1095" y="399" class="copy">Telegram is optional.</text>
+    <text x="1095" y="431" class="tag">FILE-FIRST OUTPUT</text>
+  </g>
+
+  <rect x="90" y="510" width="1260" height="1" fill="#35626c"/>
+  <text x="90" y="558" class="sub">The audit trail records canonical URLs, Firecrawl extraction method, retrieval time, and deduplication decision.</text>
+</svg>

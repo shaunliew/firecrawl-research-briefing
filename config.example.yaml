@@ -1,0 +1,26 @@
+# Copy this file to config.yaml and edit it for your own briefing.
+topic: "VLM spatial perception and reasoning"
+audience: "An AI engineer evaluating spatial capability and failure modes"
+queries:
+  - "VLM spatial reasoning benchmark evaluation"
+  - "vision language model spatial failure analysis"
+  - "multimodal spatial post-training"
+lookback_days: 21
+max_items: 5
+archive_dir: "archive"
+
+# file writes only to archive_dir. telegram sends after the archive is written.
+delivery:
+  target: "file" # "file" or "telegram"
+  telegram_chat_id_env: "TELEGRAM_CHAT_ID"
+
+llm:
+  api_base: "https://api.openai.com/v1"
+  model: "gpt-4o-mini"
+  api_key_env: "OPENAI_API_KEY"
+
+firecrawl:
+  api_base: "https://api.firecrawl.dev/v2"
+  api_key_env: "FIRECRAWL_API_KEY"
+  search_limit_per_query: 5
+  scrape_candidates: 12
